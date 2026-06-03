@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
-// Trocamos LoginComponent por Login:
 import { Login } from './features/auth/login/login';
+import { Cadastro } from './features/auth/cadastro/cadastro';
+import { PainelComponent } from './features/painel/painel';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-  
-  // Trocamos LoginComponent por Login aqui também:
-  { path: 'login', component: Login }
+  { path: 'login', component: Login },
+  { path: 'cadastro', component: Cadastro },
+  { path: 'painel', component: PainelComponent }
 ];
