@@ -10,10 +10,10 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./painel.scss']
 })
 export class PainelComponent implements OnInit {
-  // Variáveis começam vazias ou com valores padrão de carregamento
+  usuarioId: number = 1; // Fallback padrão caso não ache no token (Garante o funcionamento no H2)
   usuarioNome: string = 'Carregando...';
-  usuarioNivel: string = 'N5 - MORADOR'; 
-  usuarioUnidade: string = 'Unidade não identificada';
+  usuarioNivel: string = 'N5'; // Padrão da Matriz de Permissões (Morador)
+  usuarioUnidade: string = 'Apartamento Padrão';
 
   constructor(private http: HttpClient) {}
 
@@ -22,30 +22,24 @@ export class PainelComponent implements OnInit {
   }
 
   decodificarTokenDoKewy() {
-    // PROTEÇÃO PARA SSR: Se não estiver no navegador (se o window não existir), não faz nada ainda
     if (typeof window === 'undefined' || !window.localStorage) {
       this.usuarioNome = 'Acesso Anônimo';
       return;
     }
 
-    // 1. Pega o token que o Kewy salvou no navegador após o login
     const token = localStorage.getItem('token'); 
 
     if (token) {
       try {
-        // 2. Quebra o token nos pontos e pega a parte do meio (payload)
         const payloadBase64 = token.split('.')[1];
-        
-        // 3. Decodifica o Base64 para uma string de texto JSON comum
         const payloadString = atob(payloadBase64);
-        
-        // 4. Transforma o texto em um objeto JavaScript manipulável
         const tokenDados = JSON.parse(payloadString);
 
-        // 5. Alimenta a tela com os dados reais do seu Java!
+        // Alimenta as variáveis com os dados vindos do JWT do Pierre
+        this.usuarioId = tokenDados.id || 1;
         this.usuarioNome = tokenDados.nome || tokenDados.sub || 'Usuário DOMUS';
-        this.usuarioNivel = tokenDados.role || tokenDados.autorities || 'N5 - MORADOR';
-        this.usuarioUnidade = tokenDados.unidade || 'Apartamento Vinculado';
+        this.usuarioNivel = tokenDados.perfil || tokenDados.role || 'N5';
+        this.usuarioUnidade = tokenDados.unidade || 'Unidade 101 - Bloco A';
 
       } catch (erro) {
         console.error('Erro ao decodificar o token JWT:', erro);
@@ -56,17 +50,50 @@ export class PainelComponent implements OnInit {
     }
   }
 
-  // Os métodos solicitarReserva(), registrarOcorrencia() e aplicarMulta() continuam exatamente iguais abaixo...
+  // RF05: Solicitação de Reservas alinhada com os atributos da Entidade Java
   solicitarReserva() {
-    const dadosReserva = { area: 'Salão de Festas', data: '2026-06-05', hora: '19:00' };
+    const dadosReserva = { 
+      local: 'Salão de Festas', 
+      dataReserva: '2026-06-12', // Formato LocalDate aceito pelo Spring
+      horaInicio: '19:00:00',     // Formato LocalTime
+      horaFim: '22:00:00',        // Formato LocalTime
+      morador: { id: this.usuarioId } // Vincula o morador atual obrigatoriamente
+    };
+
     this.http.post('http://localhost:8080/reservas', dadosReserva).subscribe({
-      next: (res) => alert('Reserva realizada com sucesso!'),
+      next: (res) => alert('🎉 Reserva realizada com sucesso para o Salão de Festas!'),
       error: (err) => {
-        if (err.status === 409) alert('⚠️ Conflito: Horário ocupado! (Erro 409)');
-        else alert('Erro ao conectar com o backend.');
+        if (err.status === 409) alert('⚠️ Conflito: Este local já está ocupado neste horário!');
+        else alert('Erro ao registrar reserva. Verifique o console.');
       }
     });
   }
-  registrarOcorrencia() { alert('Ocorrência enviada!'); }
-  aplicarMulta() { alert('Multa aplicada!'); }
+
+  // RF07 e RF08: Registro de Ocorrência com os novos campos de prioridade do MVP
+  registrarOcorrencia() {
+    const dadosOcorrencia = {
+      descricao: 'Vazamento de água detectado na garagem do Bloco B.',
+      prioridade: 'ALTA', // Atende ao requisito de classificação por prioridade
+      morador: { id: this.usuarioId }
+    };
+
+    this.http.post('http://localhost:8080/ocorrencias', dadosOcorrencia).subscribe({
+      next: (res) => alert('⚠️ Ocorrência registrada com sucesso! A administração foi notificada.'),
+      error: (err) => alert('Erro ao registrar ocorrência.')
+    });
+  }
+
+  // RF09: Aplicação de Multas exclusiva para a visualização do Síndico
+  aplicarMulta() {
+    const dadosMulta = {
+      valor: 250.00,
+      motivo: 'Desrespeito ao horário de silêncio após às 22h (Som alto).',
+      infrator: { id: 1 } // No MVP, aplica direto para o ID do morador de testes
+    };
+
+    this.http.post('http://localhost:8080/multas', dadosMulta).subscribe({
+      next: (res) => alert('🚨 Multa aplicada com sucesso e registrada no histórico financeiro!'),
+      error: (err) => alert('Erro ao aplicar multa.')
+    });
+  }
 }

@@ -6,7 +6,7 @@
   <hr style="border: 0; border-top: 1px solid #ccc; margin: 20px 0;">
 
   <h3>📅 Reservas de Áreas Comuns</h3>
-  <p>Solicitar Salão de Festas para Sexta-feira às 19:00</p>
+  <p>Solicitar Salão de Festas para a próxima sexta-feira das 19h às 22h</p>
   <button (click)="solicitarReserva()" style="background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer;">
     Solicitar Reserva (POST /reservas)
   </button>
@@ -14,13 +14,16 @@
   <hr style="border: 0; border-top: 1px solid #ccc; margin: 20px 0;">
 
   <h3>⚠️ Ocorrências e Comunicação</h3>
-  <button (click)="registrarOcorrencia()" style="background: #ffc107; color: black; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px;">
-    Registrar Nova Ocorrência
+  <p>Relatar problemas de infraestrutura ou convivência no condomínio</p>
+  <button (click)="registrarOcorrencia()" style="background: #ffc107; color: black; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px; font-weight: bold;">
+    Registrar Nova Ocorrência (POST /ocorrencias)
   </button>
 
-  <div *ngIf="usuarioNivel === 'N2 - SINDICO'" style="display: inline-block;">
-    <button (click)="aplicarMulta()" style="background: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer;">
-      🚨 Aplicar Multa (Painel Administrativo)
+  <div *ngIf="usuarioNivel === 'N2'" style="display: block; margin-top: 20px;">
+    <hr style="border: 0; border-top: 1px solid #ccc; margin: 20px 0;">
+    <h3>🛡️ Painel Administrativo do Síndico</h3>
+    <button (click)="aplicarMulta()" style="background: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+      🚨 Aplicar Multa Direta (POST /multas)
     </button>
   </div>
 
